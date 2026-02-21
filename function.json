@@ -1,0 +1,202 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "An image of a cat to evaluate for positional prominence within the frame.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "A photograph containing a cat whose positional prominence will be evaluated. The function assesses where the cat is placed within the frame relative to zones of natural visual gravity — the geometric center, rule-of-thirds intersections, and compositional focal lines — to determine how immediately and effortlessly the viewer's eye finds the cat."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "I took this photograph of a cat. Looking at the composition, how would you describe where the cat is positioned relative to the center of the frame?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat is right at the center of the frame — it sits at the very heart of the image, unmistakably the focal point."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is near the center, just slightly offset to one side — it still holds a commanding central position in the frame."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is moderately off-center — it has drifted partway between the middle and the edges of the frame."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is well away from center — it's positioned noticeably closer to the edges than to the middle of the image."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is far from center — it's pushed to the periphery of the frame, tucked near a corner or pressed against an edge."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.75 + output['scores'][2] * 0.5 + output['scores'][3] * 0.25 + output['scores'][4] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "developer",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are a photography composition analyst. You evaluate images according to the rule of thirds — a compositional principle that divides the frame into a three-by-three grid. The four intersections where the grid lines cross are known as power points, and the grid lines themselves are natural axes of compositional weight."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Analyze this photograph. How well does the cat's position align with the rule-of-thirds grid?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat sits right at a rule-of-thirds intersection — one of the four power points of the grid. This is strong compositional alignment."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat falls along one of the rule-of-thirds grid lines, participating in the compositional structure even though it's not at an exact intersection point."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat has partial alignment — it's near a grid line or intersection but doesn't land precisely on the compositional structure."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat has weak alignment with the thirds grid — it sits between the compositional guidelines, not quite on any line or intersection."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat has no meaningful alignment with the rule-of-thirds grid — it's adrift in the dead space between all compositional landmarks."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.75 + output['scores'][2] * 0.5 + output['scores'][3] * 0.25 + output['scores'][4] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Take a look at this photograph of a cat. I want to understand how prominent the cat's placement is."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "I'd be happy to evaluate the cat's placement. Please share the photograph."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Here it is. When you first look at this image, how quickly and effortlessly does your eye find the cat?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat is the very first thing my eye lands on — it's immediately and effortlessly visible the instant I look at the image. No searching required at all."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "I find the cat almost right away — my gaze reaches it quickly with only minimal scanning across the frame."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "It takes a moment to find the cat — my eye needs to travel across part of the frame before arriving at it."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat takes some effort to locate — I have to scan through a good portion of the image before I discover where it is."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "I have to actively search for the cat — it's positioned where my eye doesn't naturally go, and finding it requires deliberate effort."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.75 + output['scores'][2] * 0.5 + output['scores'][3] * 0.25 + output['scores'][4] * 0.0"
+      }
+    }
+  ],
+  "description": "Scores a cat's positional prominence in a photograph based on centrality, rule-of-thirds alignment, and visual accessibility. Returns a value from 0 to 1, where 1 means the cat occupies the frame's natural focal point and 0 means it is pushed to the periphery. Evaluates placement, not size."
+}
